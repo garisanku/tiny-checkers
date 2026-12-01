@@ -53,9 +53,9 @@ def ev(S,bl):
  M,K,m,k=S;E=~(M|K|m|k)&4294967295;s=0;u=0
  for x,V,A,g in((M,VB if bl else VW,SB if bl else SW,1),(K,VK,SK,1),(m,VW if bl else VB,SW if bl else SB,-1),(k,VK,SK,-1)):
   while x:
-   q=x&-x;x-=q;i=q.bit_length()-1;s+=g*V[i];u+=g*(A[i]&E!=0)
- return s+u*2
-N=[0];TT={};BD=6000
+   q=x&-x;x-=q;i=q.bit_length()-1;s+=g*V[i];u+=g*(A[i]&E).bit_count()
+ return s+u
+N=[0];TT={};BD=16000
 class X(Exception):pass
 def od(g,S,bl):
  g.sort(key=lambda v:(-(v[1].bit_count()*100+200*(v[1]&S[3]).bit_count()),v[2]))
@@ -73,6 +73,7 @@ def sr(S,bl,d,a,b,p,q=0):
   if s>a:a=s
   if q>=10 or not g[0][1]:return a
   for mv in od(g,S,bl):
+   if not mv[1]:break
    c=-sr(ap(S,mv,bl),not bl,0,-b,-a,p+1,q+1)
    if c>a:a=c
    if a>=b:break
