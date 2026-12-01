@@ -99,7 +99,7 @@ def best(S,bl):
  if len(g)==1:return g[0]
  N[0]=0;r=g[0];d=1
  try:
-  while 1:
+  while d<13:
    a=-99999;c=r
    for mv in od(g,S,bl):
     w=-sr(ap(S,mv,bl),not bl,d-1,-99999,-a,1)
