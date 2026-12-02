@@ -1,6 +1,5 @@
 import os,json,urllib.request
 U=os.environ["MAKEFUN_ENV_URL"]
-B=lambda i:1<<i
 I=lambda r,f:(r<<2)+(f-(r&1))//2
 SB=[0]*32;SW=[0]*32;SK=[0]*32
 JB,JW,JK=[[[] for _ in range(32)]for _ in range(3)]
@@ -12,22 +11,22 @@ for i in range(32):
  for dr,df in((1,1),(1,-1),(-1,1),(-1,-1)):
   a,b=r+dr,f+df
   if 0<=a<8 and 0<=b<8:
-   j=I(a,b);SK[i]|=B(j);(SB if dr>0 else SW)[i]|=B(j)
+   j=I(a,b);SK[i]|=1<<j;[SW,SB][dr>0][i]|=1<<j
    a,b=r+2*dr,f+2*df
    if 0<=a<8 and 0<=b<8:
-    o=j;j=I(a,b);JK[i].append((o,j));(JB if dr>0 else JW)[i].append((o,j))
-def gen(S,bl):
+    o=j;j=I(a,b);t=(o,j);JK[i].append(t);[JW,JB][dr>0][i].append(t)
+def gen(S,bl,c=0):
  M,K,m,k=S;E=~(M|K|m|k);R=[];JT=JB if bl else JW
  def dfs(s,ki,pa,cp,A):
   M2,K2,m2,k2=A;E2=~(M2|K2|m2|k2);en2=m2|k2;f=0
   for o,l in (JK if ki else JT)[s]:
    if en2>>o&1 and E2>>l&1:
     f=1;cr=l>>2==(7 if bl else 0)
-    a=M2&~B(s);b=K2&~B(s);c=m2&~B(o);d=k2&~B(o)
-    if ki or cr:b|=B(l)
-    else:a|=B(l)
-    if cr and not ki:R.append((pa+(l,),cp|B(o),ki))
-    else:dfs(l,ki,pa+(l,),cp|B(o),(a,b,c,d))
+    a=M2&~(1<<s);b=K2&~(1<<s);c=m2&~(1<<o);d=k2&~(1<<o)
+    if ki or cr:b|=1<<l
+    else:a|=1<<l
+    if cr and not ki:R.append((pa+(l,),cp|1<<o,ki))
+    else:dfs(l,ki,pa+(l,),cp|1<<o,(a,b,c,d))
   if not f and len(pa)>1:R.append((pa,cp,ki))
  for x,ki in((M,0),(K,1)):
   while x:
@@ -37,14 +36,15 @@ def gen(S,bl):
  for x,T,ki in((M,SM,0),(K,SK,1)):
   while x:
    q=x&-x;x-=q;i=q.bit_length()-1;y=T[i]&E
+   if c and y:return[]
    while y:
     t=y&-y;y-=t;R.append(((i,t.bit_length()-1),0,ki))
- return R
+ return R or None if c else R
 def ap(S,mv,bl):
  M,K,m,k=S;pa,cp,ki=mv;s=pa[0];t=pa[-1]
- M&=~B(s);K&=~B(s);m&=~cp;k&=~cp
- if ki or t>>2==(7 if bl else 0):K|=B(t)
- else:M|=B(t)
+ M&=~(1<<s);K&=~(1<<s);m&=~cp;k&=~cp
+ if ki or t>>2==bl*7:K|=1<<t
+ else:M|=1<<t
  return (m,k,M,K)
 def ev(S,bl):
  M,K,m,k=S;E=~(M|K|m|k);s=0;u=0;a=0;n=0;b=0;e=0
@@ -53,9 +53,9 @@ def ev(S,bl):
    q=x&-x;x-=q;n+=1;i=q.bit_length()-1;s+=g*P[i];u+=g*(A[i]&E).bit_count();r=i>>2;t=r if bl^(g<0) else 7-r;a+=g*t*(P[i]<200);b+=g*(t<1)*(P[i]<200);e+=g*(P[i]<200)*(i&7 in(0,7))
  h=max(0,(n-6)/18);return s+a*(24-39*h)+b*(26-29*h)+e*(-27+44*h)+u
 N=[0];TT={};BD=16e3;H=[0]*1024
-class X(Exception):pass
+X=StopIteration
 def od(g,S,bl):
- g.sort(key=lambda v:(-(v[1].bit_count()*100+200*(v[1]&S[3]).bit_count()+(v[1]==0)*H[v[0][0]*32+v[0][-1]]//8),v[2]))
+ g.sort(key=lambda v:(-(v[1].bit_count()*100+200*(v[1]&S[3]).bit_count()+(v[1]==0)*H[v[0][0]<<5|v[0][-1]]//8),v[2]))
  e=TT.get(S+(bl,))
  if e and e[3] in g:g.remove(e[3]);g.insert(0,e[3])
  return g
@@ -63,14 +63,13 @@ def sr(S,bl,d,a,b,p,q=0):
  N[0]+=1
  if N[0]>BD:raise X
  if d==0:
-  g=gen(S,bl)
-  if not g:return -99999
+  g=gen(S,bl,1)
+  if g is None:return-1e5
   s=ev(S,bl)
   if s>=b:return b
   a=max(a,s)
-  if q>=10 or not g[0][1]:return a
+  if q>=10 or not g:return a
   for mv in od(g,S,bl):
-   if not mv[1]:break
    c=-sr(ap(S,mv,bl),not bl,0,-b,-a,p+1,q+1)
    if c>a:a=c
    if a>=b:break
@@ -78,8 +77,8 @@ def sr(S,bl,d,a,b,p,q=0):
  z=S+(bl,);e=TT.get(z)
  if e and e[0]>=d and(e[2]==0 or e[2]==1 and e[1]>=b or e[2]==2 and e[1]<=a):return e[1]
  g=gen(S,bl)
- if not g:return -99999+p
- g=od(g,S,bl);o=a;w=-99999;v=None
+ if not g:return-1e5+p
+ g=od(g,S,bl);o=a;w=-1e5;v=None
  for i,mv in enumerate(g):
   r=d-1-(i>3 and d>2 and mv[1]==0)
   x=-a-1 if i else-b
@@ -87,7 +86,7 @@ def sr(S,bl,d,a,b,p,q=0):
   if c>a and(i or r<d-1):c=-sr(A,not bl,d-1,-b,-a,p+1)
   if c>w:w=c;v=mv
   a=max(a,w)
-  if a>=b and mv[1]==0:H[mv[0][0]*32+mv[0][-1]]+=d
+  if a>=b and mv[1]==0:H[mv[0][0]<<5|mv[0][-1]]+=d
   if a>=b:break
  TT[z]=(d,w,(w<=o)*2+(w>=b),v)
  return w
@@ -95,26 +94,23 @@ def best(S,bl):
  g=gen(S,bl)
  if not g:return None
  if len(g)==1:return g[0]
- N[0]=0;r=g[0];d=1;v=-99999
+ N[0]=0;r=g[0];d=1;v=-1e5
  try:
   while d<13:
    a=v-50;c=r
    for mv in od(g,S,bl):
-    w=-sr(ap(S,mv,bl),not bl,d-1,-99999,-a,1)
+    w=-sr(ap(S,mv,bl),not bl,d-1,-1e5,-a,1)
     if w>a:a=w;c=mv
    v=a;r=c;d+=1
  except X:pass
  return r
-def sq(i):
- return chr(97+i%4*2+(i>>2&1))+str(i//4+1)
 def ps(p):
  a=p.split();z=[0]*4
  for i,c in enumerate(a[0]):
   if c!='.':z["bBwW".index(c)]|=1<<i
  bl=a[1]=='b'
  return (tuple(z) if bl else (*z[2:],*z[:2])),bl
-def post(r,o):
- with urllib.request.urlopen(U+r,json.dumps(o).encode(),30) as s:return json.load(s)
+def post(r,o):return json.load(urllib.request.urlopen(U+r,json.dumps(o).encode(),30))
 def main():
  while 1:
   g=post("/game",{});t=g["status"]
@@ -124,7 +120,7 @@ def main():
   S,bl=ps(g["position"]);mv=best(S,bl)
   if mv is None:
    post("/resign",{"game":g["game"]});continue
-  ms="".join(sq(i) for i in mv[0])
+  ms="".join(chr(97+i%4*2+i//4%2)+str(i//4+1) for i in mv[0])
   try:post("/move",{"game":g["game"],"move":ms})
   except urllib.error.HTTPError:
    try:post("/move",{"game":g["game"],"move":g["legal_moves"][0]})
