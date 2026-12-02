@@ -47,11 +47,11 @@ def ap(S,mv,bl):
  else:M|=B(t)
  return (m,k,M,K)
 def ev(S,bl):
- M,K,m,k=S;E=~(M|K|m|k);s=0;u=0;a=0;n=0;b=0
+ M,K,m,k=S;E=~(M|K|m|k);s=0;u=0;a=0;n=0;b=0;e=0
  for x,P,A,g in((M,V,SB if bl else SW,1),(K,VK,SK,1),(m,V,SW if bl else SB,-1),(k,VK,SK,-1)):
   while x:
-   q=x&-x;x-=q;n+=1;i=q.bit_length()-1;s+=g*P[i];u+=g*(A[i]&E).bit_count();r=i>>2;t=r if bl^(g<0) else 7-r;a+=g*t*(P[i]<200);b+=g*(t<1)*(P[i]<200)
- h=max(0,(n-6)/18);return s+a*(24-39*h)+b*(26-29*h)+u
+   q=x&-x;x-=q;n+=1;i=q.bit_length()-1;s+=g*P[i];u+=g*(A[i]&E).bit_count();r=i>>2;t=r if bl^(g<0) else 7-r;a+=g*t*(P[i]<200);b+=g*(t<1)*(P[i]<200);e+=g*(P[i]<200)*(i&7 in(0,7))
+ h=max(0,(n-6)/18);return s+a*(24-39*h)+b*(26-29*h)+e*(-27+44*h)+u
 N=[0];TT={};BD=16e3;H=[0]*1024
 class X(Exception):pass
 def od(g,S,bl):
@@ -89,7 +89,7 @@ def sr(S,bl,d,a,b,p,q=0):
   a=max(a,w)
   if a>=b and mv[1]==0:H[mv[0][0]*32+mv[0][-1]]+=d
   if a>=b:break
- TT[z]=(d,w,(w<=o)*2 or(w>=b),v)
+ TT[z]=(d,w,(w<=o)*2+(w>=b),v)
  return w
 def best(S,bl):
  g=gen(S,bl)
@@ -112,7 +112,7 @@ def ps(p):
  for i,c in enumerate(a[0]):
   if c!='.':z["bBwW".index(c)]|=1<<i
  bl=a[1]=='b'
- return (tuple(z) if bl else (z[2],z[3],z[0],z[1])),bl
+ return (tuple(z) if bl else (*z[2:],*z[:2])),bl
 def post(r,o):
  with urllib.request.urlopen(U+r,json.dumps(o).encode(),30) as s:return json.load(s)
 def main():
