@@ -98,14 +98,14 @@ def best(S,bl):
  g=gen(S,bl)
  if not g:return None
  if len(g)==1:return g[0]
- N[0]=0;r=g[0];d=1
+ N[0]=0;r=g[0];d=1;v=-99999
  try:
   while d<13:
-   a=-99999;c=r
+   a=v-50;c=r
    for mv in od(g,S,bl):
     w=-sr(ap(S,mv,bl),not bl,d-1,-99999,-a,1)
     if w>a:a=w;c=mv
-   r=c;d+=1
+   v=a;r=c;d+=1
  except X:pass
  return r
 def sq(i):
@@ -117,8 +117,7 @@ def ps(p):
  bl=a[1]=='b'
  return (tuple(z) if bl else (z[2],z[3],z[0],z[1])),bl
 def post(r,o):
- q=urllib.request.Request(U+r,data=json.dumps(o).encode(),headers={"Content-Type":"application/json"})
- with urllib.request.urlopen(q,timeout=30) as s:return json.load(s)
+ with urllib.request.urlopen(U+r,json.dumps(o).encode(),timeout=30) as s:return json.load(s)
 def main():
  while 1:
   g=post("/game",{});t=g.get("status")
