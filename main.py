@@ -86,12 +86,13 @@ def sr(S,bl,d,a,b,p,q=0):
  g=od(g,S,bl);o=a;w=-99999;v=None
  for i,mv in enumerate(g):
   r=d-1-(i>3 and d>2 and mv[1]==0)
-  A=ap(S,mv,bl);c=-sr(A,not bl,r,-b,-a,p+1)
-  if r<d-1 and c>a:c=-sr(A,not bl,d-1,-b,-a,p+1)
+  x=-a-1 if i else-b
+  A=ap(S,mv,bl);c=-sr(A,not bl,r,x,-a,p+1)
+  if c>a and(i or r<d-1):c=-sr(A,not bl,d-1,-b,-a,p+1)
   if c>w:w=c;v=mv
   a=max(a,w)
   if a>=b:break
- TT[z]=(d,w,2 if w<=o else (1 if w>=b else 0),v)
+ TT[z]=(d,w,2 if w<=o else 1 if w>=b else 0,v)
  return w
 def best(S,bl):
  g=gen(S,bl)
@@ -108,9 +109,9 @@ def best(S,bl):
  except X:pass
  return r
 def sq(i):
- return chr(97+(i&3)*2+((i>>2)&1))+str((i>>2)+1)
+ return chr(97+(i&3)*2+(i>>2&1))+str((i>>2)+1)
 def ps(p):
- a=p.split(" ");z=[0,0,0,0]
+ a=p.split();z=[0,0,0,0]
  for i,c in enumerate(a[0]):
   if c!='.':z["bBwW".index(c)]|=1<<i
  bl=a[1]=='b'
