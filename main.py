@@ -3,12 +3,12 @@ U=os.environ["MAKEFUN_ENV_URL"]
 B=lambda i:1<<i
 I=lambda r,f:(r<<2)+(f-(r&1))//2
 SB=[0]*32;SW=[0]*32;SK=[0]*32
-JB,JW,JK=[[[] for _ in range(32)] for _ in range(3)]
+JB,JW,JK=[[[] for _ in range(32)]for _ in range(3)]
 VB=[0]*32;VW=[0]*32;VK=[0]*32
 for i in range(32):
  r=i>>2;f=(i&3)*2+(r&1);c=3*(2<r<5)
- VB[i]=100+r*5+6*(r<1)+c
- VW[i]=100+(7-r)*5+6*(r>6)+c
+ VB[i]=100+6*(r<1)+c
+ VW[i]=100+6*(r>6)+c
  VK[i]=300+c
  for dr,df in((1,1),(1,-1),(-1,1),(-1,-1)):
   a,b=r+dr,f+df
@@ -23,7 +23,7 @@ def gen(S,bl):
   M2,K2,m2,k2=A;E2=~(M2|K2|m2|k2);en2=m2|k2;f=0
   for o,l in (JK if ki else JT)[s]:
    if en2>>o&1 and E2>>l&1:
-    f=1;cr=(l>>2==7) if bl else (l>>2==0)
+    f=1;cr=l>>2==(7 if bl else 0)
     a=M2&~B(s);b=K2&~B(s);c=m2&~B(o);d=k2&~B(o)
     if ki or cr:b|=B(l)
     else:a|=B(l)
@@ -44,16 +44,16 @@ def gen(S,bl):
 def ap(S,mv,bl):
  M,K,m,k=S;pa,cp,ki=mv;s=pa[0];t=pa[-1]
  M&=~B(s);K&=~B(s);m&=~cp;k&=~cp
- if ki or ((t>>2==7) if bl else (t>>2==0)):K|=B(t)
+ if ki or t>>2==(7 if bl else 0):K|=B(t)
  else:M|=B(t)
  return (m,k,M,K)
 def ev(S,bl):
- M,K,m,k=S;E=~(M|K|m|k);s=0;u=0
+ M,K,m,k=S;E=~(M|K|m|k);s=0;u=0;a=0;n=0
  for x,V,A,g in((M,VB if bl else VW,SB if bl else SW,1),(K,VK,SK,1),(m,VW if bl else VB,SW if bl else SB,-1),(k,VK,SK,-1)):
   while x:
-   q=x&-x;x-=q;i=q.bit_length()-1;s+=g*V[i];u+=g*(A[i]&E).bit_count()
- return s+u
-N=[0];TT={};BD=16000;H=[0]*1024
+   q=x&-x;x-=q;n+=1;i=q.bit_length()-1;s+=g*V[i];u+=g*(A[i]&E).bit_count();r=i>>2;a+=g*(r if bl^(g<0) else 7-r)*(V[i]<200)
+ return s+a*(24-39*max(0,(n-6)/18))+u
+N=[0];TT={};BD=16e3;H=[0]*1024
 class X(Exception):pass
 def od(g,S,bl):
  g.sort(key=lambda v:(-(v[1].bit_count()*100+200*(v[1]&S[3]).bit_count()+(v[1]==0)*H[v[0][0]*32+v[0][-1]]//8),v[2]))
@@ -77,10 +77,7 @@ def sr(S,bl,d,a,b,p,q=0):
    if a>=b:break
   return a
  z=S+(bl,);e=TT.get(z)
- if e and e[0]>=d:
-  if e[2]==0:return e[1]
-  if e[2]==1 and e[1]>=b:return e[1]
-  if e[2]==2 and e[1]<=a:return e[1]
+ if e and e[0]>=d and(e[2]==0 or e[2]==1 and e[1]>=b or e[2]==2 and e[1]<=a):return e[1]
  g=gen(S,bl)
  if not g:return -99999+p
  g=od(g,S,bl);o=a;w=-99999;v=None
@@ -91,7 +88,7 @@ def sr(S,bl,d,a,b,p,q=0):
   if c>a and(i or r<d-1):c=-sr(A,not bl,d-1,-b,-a,p+1)
   if c>w:w=c;v=mv
   a=max(a,w)
-  if a>=b and not mv[1]:H[mv[0][0]*32+mv[0][-1]]+=d
+  if a>=b and mv[1]==0:H[mv[0][0]*32+mv[0][-1]]+=d
   if a>=b:break
  TT[z]=(d,w,(w<=o)*2 or(w>=b),v)
  return w
@@ -110,7 +107,7 @@ def best(S,bl):
  except X:pass
  return r
 def sq(i):
- return chr(97+(i&3)*2+(i>>2&1))+str((i>>2)+1)
+ return chr(97+i%4*2+(i>>2&1))+str(i//4+1)
 def ps(p):
  a=p.split();z=[0]*4
  for i,c in enumerate(a[0]):
@@ -118,12 +115,12 @@ def ps(p):
  bl=a[1]=='b'
  return (tuple(z) if bl else (z[2],z[3],z[0],z[1])),bl
 def post(r,o):
- with urllib.request.urlopen(U+r,json.dumps(o).encode(),timeout=30) as s:return json.load(s)
+ with urllib.request.urlopen(U+r,json.dumps(o).encode(),30) as s:return json.load(s)
 def main():
  while 1:
-  g=post("/game",{});t=g.get("status")
+  g=post("/game",{});t=g["status"]
   if t=="done":
-   print("done",g.get("wins"),g.get("draws"),g.get("losses"));break
+   print("done",g["wins"],g["draws"],g["losses"]);break
   if t!="your_move":continue
   S,bl=ps(g["position"]);mv=best(S,bl)
   if mv is None:
