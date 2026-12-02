@@ -4,11 +4,10 @@ B=lambda i:1<<i
 I=lambda r,f:(r<<2)+(f-(r&1))//2
 SB=[0]*32;SW=[0]*32;SK=[0]*32
 JB,JW,JK=[[[] for _ in range(32)]for _ in range(3)]
-VB=[0]*32;VW=[0]*32;VK=[0]*32
+V=[0]*32;VK=[0]*32
 for i in range(32):
  r=i>>2;f=(i&3)*2+(r&1);c=3*(2<r<5)
- VB[i]=100+6*(r<1)+c
- VW[i]=100+6*(r>6)+c
+ V[i]=100+c
  VK[i]=300+c
  for dr,df in((1,1),(1,-1),(-1,1),(-1,-1)):
   a,b=r+dr,f+df
@@ -48,11 +47,11 @@ def ap(S,mv,bl):
  else:M|=B(t)
  return (m,k,M,K)
 def ev(S,bl):
- M,K,m,k=S;E=~(M|K|m|k);s=0;u=0;a=0;n=0
- for x,V,A,g in((M,VB if bl else VW,SB if bl else SW,1),(K,VK,SK,1),(m,VW if bl else VB,SW if bl else SB,-1),(k,VK,SK,-1)):
+ M,K,m,k=S;E=~(M|K|m|k);s=0;u=0;a=0;n=0;b=0
+ for x,P,A,g in((M,V,SB if bl else SW,1),(K,VK,SK,1),(m,V,SW if bl else SB,-1),(k,VK,SK,-1)):
   while x:
-   q=x&-x;x-=q;n+=1;i=q.bit_length()-1;s+=g*V[i];u+=g*(A[i]&E).bit_count();r=i>>2;a+=g*(r if bl^(g<0) else 7-r)*(V[i]<200)
- return s+a*(24-39*max(0,(n-6)/18))+u
+   q=x&-x;x-=q;n+=1;i=q.bit_length()-1;s+=g*P[i];u+=g*(A[i]&E).bit_count();r=i>>2;t=r if bl^(g<0) else 7-r;a+=g*t*(P[i]<200);b+=g*(t<1)*(P[i]<200)
+ h=max(0,(n-6)/18);return s+a*(24-39*h)+b*(26-29*h)+u
 N=[0];TT={};BD=16e3;H=[0]*1024
 class X(Exception):pass
 def od(g,S,bl):
